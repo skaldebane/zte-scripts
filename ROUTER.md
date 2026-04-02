@@ -58,6 +58,8 @@ goformId=LOGOUT
 GET /goform/goform_get_cmd_process?isTest=false&cmd=<command>&multi_data=1
 ```
 
+**Critical: `multi_data=1` is required for comma-separated multi-value queries.** Without it, querying `cmd=signalbar,network_type` returns `{"signalbar,network_type":""}` (key treated as literal string, value empty). With `multi_data=1`, the same query returns `{"signalbar":"3","network_type":"LTE"}` (each key resolved individually). This is not documented anywhere and is easy to miss since single-value queries work fine without it.
+
 ### Write (POST-like)
 ```
 POST /goform/goform_set_cmd_process
@@ -128,8 +130,8 @@ Passed as `?cmd=value1,value2,...` with `multi_data=1` for multi-value.
 | `factory_mode` | `0` = normal, `2` = factory (but doesn't unlock telnet on this firmware) |
 | `telnet_debug` | Empty = disabled, `1` = enabled (device ignores writes to this) |
 | `URL_filter_list` | Stored filter entries (empty when injection is patched) |
-| `station_list` | Connected WiFi clients |
-| `lan_station_list` | Connected LAN clients |
+| `station_list` | Connected WiFi clients — returns JSON array `[{"mac_addr":"..","hostname":"..","ip_addr":"..","ssid_index":"1"},...]` when clients exist, empty string `""` when none. **Must be queried individually** — returns empty with `multi_data=1` |
+| `lan_station_list` | Connected LAN clients — same format as `station_list`, empty string when none. **Same caveat: query individually, not with `multi_data=1`** |
 | `sms_capacity_info` | SMS storage counts |
 | `pbm_data_total` / `pbm_data_info` | Phonebook data |
 | `pbm_init_flag` | Phonebook initialization status |
