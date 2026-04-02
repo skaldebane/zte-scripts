@@ -2,7 +2,13 @@
 
 _zte() {
     _values 'zte command' \
-        'reboot[Reboot the router]'
+        'reboot[Reboot the router]' \
+        'status[Show connection status]' \
+        'clients[List connected devices]' \
+        'connect[Connect WAN]' \
+        'disconnect[Disconnect WAN]' \
+        'reconnect[Disconnect then reconnect WAN]' \
+        'info[Show device info]'
 }
 
 _zte "$@"

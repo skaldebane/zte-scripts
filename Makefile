@@ -4,10 +4,13 @@ BIN_DIR = $(PREFIX)/bin
 BASH_COMP_DIR = $(PREFIX)/share/bash-completion/completions
 ZSH_COMP_DIR = $(PREFIX)/share/zsh/site-functions
 
+SCRIPTS = zte.sh reboot.sh status.sh clients.sh connect.sh info.sh
+
 install:
 	mkdir -p $(BIN_DIR)
-	install -Dm 755 src/zte.sh $(DATA_DIR)/zte.sh
-	install -Dm 755 src/reboot.sh $(DATA_DIR)/reboot.sh
+	@for s in $(SCRIPTS); do \
+		install -Dm 755 src/$$s $(DATA_DIR)/$$s; \
+	done
 	ln -sf $(abspath $(DATA_DIR)/zte.sh) $(BIN_DIR)/zte
 	install -Dm 644 completions/bash/zte $(BASH_COMP_DIR)/zte
 	install -Dm 644 completions/zsh/_zte $(ZSH_COMP_DIR)/_zte

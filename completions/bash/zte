@@ -4,7 +4,7 @@ _zte() {
 
     case "$prev" in
         zte)
-            COMPREPLY=($(compgen -W "reboot" -- "$cur"))
+            COMPREPLY=($(compgen -W "reboot status clients connect disconnect reconnect info" -- "$cur"))
             ;;
     esac
 }
