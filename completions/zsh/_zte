@@ -1,0 +1,8 @@
+#compdef zte
+
+_zte() {
+    _values 'zte command' \
+        'reboot[Reboot the router]'
+}
+
+_zte "$@"

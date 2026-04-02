@@ -1,0 +1,12 @@
+_zte() {
+    local cur prev words cword
+    _init_completion || return
+
+    case "$prev" in
+        zte)
+            COMPREPLY=($(compgen -W "reboot" -- "$cur"))
+            ;;
+    esac
+}
+
+complete -F _zte zte
