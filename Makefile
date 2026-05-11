@@ -4,7 +4,7 @@ BIN_DIR = $(PREFIX)/bin
 BASH_COMP_DIR = $(PREFIX)/share/bash-completion/completions
 ZSH_COMP_DIR = $(PREFIX)/share/zsh/site-functions
 
-SCRIPTS = zte.sh reboot.sh status.sh clients.sh connect.sh info.sh
+SCRIPTS = zte.sh reboot.sh status.sh clients.sh connect.sh info.sh sms.sh
 
 install:
 	mkdir -p $(BIN_DIR)

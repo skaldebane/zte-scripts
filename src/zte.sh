@@ -13,6 +13,7 @@ help() {
     echo "  disconnect              Disconnect WAN"
     echo "  reconnect               Disconnect then reconnect WAN"
     echo "  info                    Show device info"
+    echo "  sms                     SMS management"
     echo ""
     echo "Environment:"
     echo "  ZTE_IP     Router IP (default: 192.168.0.1)"
@@ -42,6 +43,10 @@ case "$1" in
     info)
         shift
         "$SCRIPT_DIR/info.sh" "$@"
+        ;;
+    sms)
+        shift
+        "$SCRIPT_DIR/sms.sh" "$@"
         ;;
     *)
         help

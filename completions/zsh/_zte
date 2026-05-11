@@ -1,14 +1,38 @@
 #compdef zte
 
 _zte() {
-    _values 'zte command' \
-        'reboot[Reboot the router]' \
-        'status[Show connection status]' \
-        'clients[List connected devices]' \
-        'connect[Connect WAN]' \
-        'disconnect[Disconnect WAN]' \
-        'reconnect[Disconnect then reconnect WAN]' \
-        'info[Show device info]'
+    if (( CURRENT == 2 )); then
+        _values 'zte command' \
+            'reboot[Reboot the router]' \
+            'status[Show connection status]' \
+            'clients[List connected devices]' \
+            'connect[Connect WAN]' \
+            'disconnect[Disconnect WAN]' \
+            'reconnect[Disconnect then reconnect WAN]' \
+            'info[Show device info]' \
+            'sms[SMS management]'
+        return
+    fi
+
+    if [[ ${words[2]-} == sms ]]; then
+        if (( CURRENT == 3 )); then
+            _values 'sms command' \
+                'count[Show unread count]' \
+                'list[List messages]' \
+                'read[Read a message]' \
+                'delete[Delete a message]'
+            return
+        fi
+
+        if [[ ${words[3]-} == list ]] && (( CURRENT == 4 )); then
+            _values 'sms list filter' \
+                'unread[Show unread only]' \
+                'all[Show all messages]' \
+                'sent[Show sent messages]' \
+                'draft[Show drafts]'
+            return
+        fi
+    fi
 }
 
 _zte "$@"

@@ -2,9 +2,29 @@ _zte() {
     local cur prev words cword
     _init_completion || return
 
-    case "$prev" in
-        zte)
-            COMPREPLY=($(compgen -W "reboot status clients connect disconnect reconnect info" -- "$cur"))
+    local command=""
+    for word in "${words[@]}"; do
+        case "$word" in
+            reboot|status|clients|connect|disconnect|reconnect|info|sms)
+                command="$word"
+                ;;
+        esac
+    done
+
+    case "$command" in
+        sms)
+            if (( CURRENT <= 3 )); then
+                COMPREPLY=($(compgen -W "count list read delete" -- "$cur"))
+            elif [ "$prev" = "list" ]; then
+                COMPREPLY=($(compgen -W "unread all sent draft" -- "$cur"))
+            fi
+            ;;
+        "")
+            case "$prev" in
+                zte)
+                    COMPREPLY=($(compgen -W "reboot status clients connect disconnect reconnect info sms" -- "$cur"))
+                    ;;
+            esac
             ;;
     esac
 }
