@@ -109,6 +109,10 @@ Always `false` on production devices. The web UI JS uses `zte_web_ui_is_test` fl
 | `DEVICE_CONFIG_DOWNLOAD` | | Returns encrypted config file |
 | `SET_DEVICE_LED` | `led_status` | LED control (no command injection possible) |
 | `SEND_SMS` | `number`, `message`, `ID`, `encode_type` | |
+| `SET_MSG_READ` | `msg_id=<id>;`, `tag=0` | Mark SMS as read. **Requires semicolon after msg_id** — `msg_id=81;` not `msg_id=81` |
+| `DELETE_SMS` | `msg_id=<id>;` | Delete SMS. **Same semicolon requirement** |
+| `ALL_DELETE_SMS` | `which_cgi=<location>` | Delete all SMS from a store |
+| `SAVE_SMS` | `SMSMessage`, `SMSNumber`, `Index`, `encode_type`, `sms_time`, `draft_group_id` | Save as draft |
 
 ---
 
@@ -193,6 +197,9 @@ Passed as `?cmd=value1,value2,...` with `multi_data=1` for multi-value.
 | `ppp_dial_conn_fail_counter` | Connection failure count |
 | `wifi_onoff_func_control` | WiFi on/off function control |
 | `pbm_write_flag` | Phonebook write status |
+| `sms_data_total` | SMS list query — requires `page`, `data_per_page`, `mem_store`, `tags`, `order_by` params. Returns `messages[]` array |
+| `sms_parameter_info` | SMS center number, delivery report settings |
+| `sms_cmd_status_info` | Async SMS operation status (send/delete progress) |
 
 ---
 
@@ -531,7 +538,86 @@ curl -s -b "stok=$STOK" "http://192.168.0.1/cgi-bin/ExportSettings.sh" | \
 
 ---
 
-## 14. What Would Work for Reboot Without UI
+## 15. SMS API Details
+
+### List Messages
+```
+GET /goform/goform_get_cmd_process?isTest=false&cmd=sms_data_total&page=1&data_per_page=20&mem_store=1&tags=0&order_by=order+by+id+desc
+```
+
+**Parameters:**
+- `mem_store`: `1` = device (NV storage), `2` = SIM
+- `tags`: `0` = read/received, `1` = unread, `2` = sent, `4` = draft (**not 3** — discovered empirically)
+- `page`: page number (1-indexed)
+- `data_per_page`: messages per page
+- `order_by`: e.g. `order by id desc`
+
+**Response:** `{"messages": [...]}` where each message has:
+```json
+{
+  "id": "81",
+  "number": "+212708192869",
+  "content": "004200690065006E00760065006E00750065",
+  "tag": "1",
+  "date": "26,04,08,01,41,10,+4",
+  "draft_group_id": "",
+  "received_all_concat_sms": "1",
+  "concat_sms_total": "0",
+  "concat_sms_received": "0",
+  "sms_class": "4"
+}
+```
+
+### Content Encoding
+SMS content is **hex-encoded UTF-16-BE**. Decode with:
+```bash
+echo "004200690065006E" | xxd -r -p | iconv -f UTF-16BE -t UTF-8
+# → "Bien"
+```
+
+### Date Format
+`YY,MM,DD,HH,mm,ss,±timezone_offset` — e.g. `26,04,08,01,41,10,+4` = 2026-04-08 01:41:10 UTC+4
+
+### Tag Values
+| Value | Meaning |
+|---|---|
+| `0` | Read (received) |
+| `1` | Unread |
+| `2` | Sent |
+| `4` | Draft |
+
+### Mark as Read
+```
+POST /goform/goform_set_cmd_process
+goformId=SET_MSG_READ&msg_id=81;&tag=0
+```
+**Critical:** `msg_id` must end with a semicolon. `msg_id=81` fails, `msg_id=81;` succeeds.
+
+### Delete
+```
+POST /goform/goform_set_cmd_process
+goformId=DELETE_SMS&msg_id=81;
+```
+Same semicolon requirement. Multiple IDs: `msg_id=81;82;83;`
+
+### Tags Don't Merge
+`tags=0` returns only read messages, `tags=1` returns only unread, `tags=2` returns only sent, `tags=4` returns only draft. There is no single query that returns "all" — the web UI merges results from multiple queries client-side.
+
+### SMS Capacity
+```
+cmd=sms_capacity_info
+```
+Returns: `sms_nv_total`, `sms_nv_rev_total`, `sms_nv_send_total`, `sms_nv_draftbox_total`, `sms_sim_total`, etc.
+
+### Unread Count
+```
+cmd=sms_dev_unread_num,sms_sim_unread_num,sms_unread_num&multi_data=1
+```
+Returns device unread, SIM unread, and total unread.
+
+---
+
+## 16. What Would Work for Reboot Without UI
 
 Since the API works, you can script a one-liner:
 
